@@ -11,6 +11,7 @@ All notable changes to this repository are documented here.
 - OSS polish: section order A/B/C, softer wording, install notes for Cursor / Claude / Codex.
 - Added CONTRIBUTING, CHANGELOG, .gitignore, NOTICE; bilingual README (`README.md` / `README_zh.md`).
 - Borrowed verification ideas: interaction/oracle split, oracle types, cross-UI consistency, NL→BF mapping, L1–L3 difficulty (`reference-verification.md`).
+- Black-box mode for URL / compiled binary / installer without SUT source (`reference-blackbox.md`).
 
 ## 0.1.0
 

@@ -1,9 +1,11 @@
 ---
 name: gui-test-professional
 description: >-
-  Executes GUI test automation against a provided source repository. Detects
-  Web/Desktop/Hybrid surfaces and the existing test stack; inventories business
-  flows, features, and controls using the SUT domain model;   writes and runs E2E and UI suites with interaction/verification split and typed
+  Executes GUI test automation against a system under test that is either a
+  source repository or a black-box entry (website URL, compiled binary, or
+  installer). Detects Web/Desktop/Hybrid surfaces and test stacks; inventories
+  business flows, features, and controls from source and/or runtime exploration;
+  writes and runs E2E/UI suites with interaction/verification split and typed
   oracles (NoResponse, UnexpectedResult, DataInconsistency); supports optional
   natural-language scenarios mapped to durable automated tests; functional,
   negative, roles, recovery, concurrency, compat, user-specified stress/soak;
@@ -11,14 +13,21 @@ description: >-
   into the SUT repo unless allowed) with a Chinese directory index while report
   bodies default to English unless the user asks for Chinese. Also supports
   value triage, flaky diagnosis, and self-healing review. Use for GUI/UI/E2E
-  work with Playwright, Cypress, Selenium, Squish, WinAppDriver, or Qt Test when
-  a repo path or git URL is the system under test.
+  work with Playwright, Cypress, Selenium, Squish, WinAppDriver, FlaUI, or Qt
+  Test when a repo path, git URL, website URL, or desktop binary is provided.
 license: Apache-2.0
 ---
 
 # GUI Test Professional
 
-以**被测源码仓库**为准，**编写并执行** GUI 自动化。无默认平台/框架：先探测，再跟仓库栈跑起来。
+**编写并执行** GUI 自动化。被测对象可以是：
+
+| 模式 | 输入 |
+|------|------|
+| **源码模式** `source` | 本地仓路径或 git URL |
+| **黑盒模式** `blackbox-*` | 网站 URL，或编译好的二进制/安装包 + 启动方式 |
+
+无默认平台/框架：先探测，再跟已有栈或（经确认后）scaffold 的测试工程跑起来。黑盒细则见 [reference-blackbox.md](reference-blackbox.md)。
 
 **主业是自动化执行，不是堆砌管理文档。** 默认交付 = 可运行用例 + 真实跑过的结果；文档只服务执行（清单、矩阵结果、跑不动的缺口）。
 
@@ -36,150 +45,131 @@ license: Apache-2.0
 
 ## ACTION REQUIRED
 
-1. `NOW`：确认被测源码（路径或 git URL）。没有则问，禁止臆造。
-2. `NOW`：Detection Report（平台 + 测试栈 + 如何运行）。
-3. `NOW`：Coverage Inventory 三层强制——**业务流（BF）+ 功能点 + 控件**；Risk 按 [reference-coverage.md](reference-coverage.md) **§0 从严标准**标注（就高不就低；下调须用户书面同意）。
-4. `ACT`：先完成 **全部 P0（业务流 E2E + 功能/控件）** 门禁，再 P1→P2；跟仓库命令；失败取证并修到稳或记缺陷。清单可一次列全，执行可分批。
-5. `ACT`：用户要的规模/浸泡/角色/恢复等 → 先过「安全」确认 → 写成**可执行套件并跑**（[reference-automation-suites.md](reference-automation-suites.md)、[reference-stress.md](reference-stress.md)）。
-6. `ACT`：跑不了的（含业务流）→ `UNTESTABLE.md`（原因 + 解除条件）。禁止用空矩阵文档代替执行。
-7. `NOW/确认`：报告落盘目录——**默认不写入被测业务仓**；用户指定、或工作区产物目录；仅当用户同意才写入被测仓（见 [reference-coverage.md](reference-coverage.md)「产出落盘位置」）。
-8. `ACT`：在报告根目录生成中文 **`目录说明.md`**（见下方「报告语言与目录说明」）。
-9. 无测试栈 → 提最小引入方案，**确认后再 scaffold**，然后马上写跑。
+1. `NOW`：确认被测入口——**源码仓**，或 **URL**，或 **二进制/安装包+启动方式**。三者皆无则询问，禁止臆造。  
+2. `NOW`：判定 `Mode=source|blackbox-web|blackbox-desktop|blackbox-mobile`；输出 Detection Report。  
+3. `NOW`（黑盒）：确认**测试工程目录**与报告目录；验证入口可启动/可打开。  
+4. `NOW`：Coverage Inventory——**业务流（BF）+ 功能点 + 控件**；源码模式扫仓库，黑盒模式**运行时探索** + 用户 NL/手册；Risk 按 [reference-coverage.md](reference-coverage.md) **§0**（就高不就低）。黑盒须标注 `CoverageBasis: runtime-explored`。  
+5. `ACT`：先完成 **全部 P0（业务流 E2E + 功能/控件）** 门禁，再 P1→P2；跟测试工程命令跑；失败取证并修。  
+6. `ACT`：用户要的规模/浸泡/角色/恢复等 → 先过「安全」确认 → 写跑（[reference-automation-suites.md](reference-automation-suites.md)、[reference-stress.md](reference-stress.md)）。  
+7. `ACT`：跑不了的 → `UNTESTABLE.md`。禁止用空矩阵代替执行。  
+8. `NOW/确认`：报告落盘目录——默认不写入被测业务仓；黑盒无业务仓时写入测试工程旁或用户指定目录。  
+9. `ACT`：生成中文 **`目录说明.md`**（黑盒须写明模式）。  
+10. 无测试栈/无测试工程 → 提议最小方案，**确认后再 scaffold**，然后写跑。
 
 ## 输入要求
 
-| 必需 | 说明 |
+**下列三选一（至少一项）：**
+
+| 入口 | 说明 |
 |------|------|
-| 被测源码 | 本地路径或 git URL |
+| 被测源码 | 本地路径或可访问 git URL |
+| 网站 | 可访问的 http(s) URL |
+| 桌面/安装包 | 二进制或安装包路径 + 如何启动 |
+
+| 另需 | 说明 |
+|------|------|
 | 任务意图 | 默认：写跑功能自动化；可选规模/浸泡/治理等 |
 
 | 可选 | 说明 |
 |------|------|
-| 环境 | 启动方式、账号（密钥不入库） |
-| 范围 | 未指定 = 全仓清单；执行仍按 P0→P2 |
-| 规模/浸泡 | **用户给的** N、时长、负载；未给先问 |
-| 兼容/角色 | 目标环境、测试账号 |
-| 报告语言 | 未指定时：正文默认英文；**目录说明固定中文** |
-| 自然语言场景 | 可选；拆成 BF 的 Interaction + Verification 后落成可重复 E2E |
+| 环境 | 账号等（密钥不入库） |
+| 范围 | 未指定则尽量全；黑盒以已探索+用户声明为界 |
+| 规模/浸泡 | 用户给出的 N、时长；未给先问 |
+| 测试工程目录 | 黑盒强烈建议给出；无则提议后确认 |
+| 报告语言 | 正文默认英文；**目录说明固定中文** |
+| 自然语言场景 | 黑盒尤为重要；映射为 BF + Oracle 后落成 E2E |
 
-未限范围时：全量清单（含**全部业务流**）+ 自动化执行，禁止只交冒烟或只测散点控件。  
-禁止用 skill 内置固定量级/时长替换用户未给出的参数。  
-业务流必须 **Interaction / Verification 分离**，Oracle 类型见 [reference-verification.md](reference-verification.md)。
+禁止用 skill 内置固定量级/时长顶替用户参数。  
+业务流必须 **Interaction / Verification 分离**（[reference-verification.md](reference-verification.md)）。
 
-## 仓库探测
+## 探测
 
 ```markdown
 ## Detection Report
-- Repo: 
+- Mode: source | blackbox-web | blackbox-desktop | blackbox-mobile
+- Entry: <repo | url | binary>
 - GUI surface: Web | Desktop | Mobile-webview | Hybrid | Unknown
-- Evidence: 
+- Evidence: <files or runtime>
 - Existing test stack: <framework + language + runner> | none
-- How to run: <仓库真实命令>
+- Test project root: <path>   # required for blackbox when scaffolding
+- How to run: <commands>
+- CoverageBasis: source | runtime-explored
 - Gaps: 
 ```
 
-细节：[reference-detection.md](reference-detection.md)。
+源码信号：[reference-detection.md](reference-detection.md)。黑盒：[reference-blackbox.md](reference-blackbox.md)。
 
-## 覆盖盘点 → 为了跑全
+## 覆盖盘点
 
-模板：[reference-coverage.md](reference-coverage.md)。
-
-1. **Business Flow Inventory**：每条端到端业务流一行；含 Interaction 步骤 + 带类型的 Verification Oracle；`Automate-UI` 必须有跨界面 E2E 并跑通。  
-2. **Feature / Control Inventory**：功能点与控件；防漏测与深度覆盖。  
-3. 执行顺序与门禁：**P0 业务流 E2E → 全部其余 P0 → P1 → P2**（Risk 见 coverage §0）；同档可按 Difficulty L1→L3 安排。  
-
-大仓：清单一次列全；执行分批。禁止「控件都点了、业务流没串」或「只点不验」。禁止 P0 未完成即宣称交付完成。
+1. **Business Flow Inventory**：Interaction + 类型化 Oracle；E2E 必跑（Automate-UI）。  
+2. **Feature / Control Inventory**：源码或运行时；黑盒不假装源码级无遗漏。  
+3. 门禁：**P0 业务流 E2E → 其余 P0 → P1 → P2**；同档可 L1→L3。  
 
 ## 任务分流
 
 | 意图 | 做什么 |
 |------|--------|
-| GUI 自动化 / 全量 / 未说明 | **A 写跑：业务流 E2E + 功能/控件** |
+| GUI 自动化 / 全量 / 未说明 | **A**（源码或黑盒） |
+| 仅 URL / 仅 exe | **A + 黑盒**（[reference-blackbox.md](reference-blackbox.md)） |
 | 价值 / flaky / 自愈 | **B** |
-| 压力/规模 | **C** 造数 + 探针 + 跑指标 |
-| 浸泡 soak | **C** 的 soak 套件，跑满用户时长 |
-| 负向/角色/恢复/并发/兼容/键盘… | 并入 A，按 [reference-automation-suites.md](reference-automation-suites.md) **写跑** |
-| 「完整」自动化 | A 全量执行 + 用户点名的 C/附加套件；**不**为每个主题强制产制度文档 |
+| 压力/规模 / 浸泡 | **C** |
+| 「完整」自动化 | A + 用户点名的 C/附加套件 |
 
 ---
 
 ## A. 写用例并执行
 
-1. 分类：`Automate-UI` 必须写跑；`Blocked`/`Manual-only` 进 UNTESTABLE。  
-2. **业务流**：每条 BF 用 E2E 贯穿 **Interaction**；**Verification** 用类型化 Oracle 断言（含跨页 `DataInconsistency` 若适用）；单页用例不能替代该 BF。详见 [reference-verification.md](reference-verification.md)。  
-3. 跟栈：目录、fixture、断言、报告命令一致。  
-4. 原则：稳定 locator；条件等待；隔离数据；可观察断言；关键步骤前后取证（截图/trace）。  
-5. 环：`写 → 按仓库命令跑 → 失败取证 → 归类 Oracle 类型与产品/测试/环境 → 修 → 再跑`。  
-6. 附加套件（负向、角色、恢复…）能自动化就写进同一测试工程并执行。  
-7. 用户若给自然语言场景：映射为 BF + Oracle 后落成可重复自动化，而非一次性点选。
+1. `Automate-UI` 必须写跑；`Blocked`/`Manual-only` 进 UNTESTABLE。  
+2. 业务流：E2E = Interaction + 类型化 Verification；详见 verification 参考。  
+3. **源码模式**：跟随被测仓栈。**黑盒模式**：跟随/创建**测试工程**栈。  
+4. 稳定 locator（黑盒优先 a11y/UIA 名）；条件等待；隔离数据；前后取证。  
+5. 环：`写 → 跑 → 取证 → 归类 Oracle/产品/测试/环境 → 修 → 再跑`。  
+6. 用户 NL → BF + Oracle → 可重复自动化（黑盒主路径尤依赖此）。
 
-### 强制落盘（精简）
+### 强制落盘
 
-在**已确认的报告根目录**下写入（文件名可固定；根目录勿默认等于被测仓）：
+在**已确认的报告根目录**：
 
 | 文件 | 作用 |
 |------|------|
-| `目录说明.md` | **中文**目录索引：每个文件/子目录是什么、何时查看（强制） |
-| `DETECTION.md` | 探测与如何跑 |
-| `INVENTORY.md` | **业务流 + 功能点 + 控件** + Risk |
-| `MATRIX.md` | BF/F/C 对应用例与 **Pass/Fail/Skip（已执行）** |
-| `UNTESTABLE.md` | 未自动化（含业务流）：原因/证据/解除条件 |
-| `STRESS.md` + `stress-results/` | 仅跑过规模时 |
-| `SOAK.md` + `soak-results/` | 仅跑过浸泡时 |
+| `目录说明.md` | **中文**索引（强制；黑盒注明模式） |
+| `DETECTION.md` | 含 Mode / Entry / CoverageBasis |
+| `INVENTORY.md` | BF + 功能 + 控件 + Risk |
+| `MATRIX.md` | 执行结果 |
+| `UNTESTABLE.md` | 缺口 |
+| `STRESS.md` / `SOAK.md` + results | 若执行 |
 
-可选：用户明确要求时，再补兼容单元格结果表等——**必须带本次执行记录**，禁止空模板。
+报告正文默认英文；`目录说明.md` 始终中文。
 
-### 报告语言与目录说明
-
-| 产出 | 默认语言 | 说明 |
-|------|----------|------|
-| `目录说明.md` | **始终中文** | 给人快速看懂报告目录；随本次实际生成的文件更新 |
-| `DETECTION` / `INVENTORY` / `MATRIX` / `UNTESTABLE` / `STRESS` / `SOAK` 等 | **默认英文** | 除非用户明确要求中文正文 |
-| 聊天回复摘要 | 跟随用户语言 | 可中文摘要 + 指向报告路径 |
-
-`目录说明.md` 最低内容：报告根路径、生成时间、本次范围、文件列表（中文一句话说明）、如何打开/跑测试的命令指针、P0/P1/P2 结果摘要。模板见 [reference-coverage.md](reference-coverage.md)。
-
-不合格：只有 `*_smoke` + 聊天「后续未测」；或大量文档却无真实执行；或**无业务流清单 / P0 业务流无 E2E 结果**；或**未经同意写入被测业务仓**；或**缺少中文 `目录说明.md`**。
+不合格：冒烟充数；无 BF/Oracle；缺 `目录说明.md`；黑盒却宣称源码级无遗漏全覆盖；未经同意写入业务仓。
 
 ---
 
 ## B. 治理（按需）
 
-B1 价值、B2 Flaky、B3 自愈——见 [reference-governance.md](reference-governance.md)。服务稳定执行，不替代跑套件。
+见 [reference-governance.md](reference-governance.md)。
 
 ---
 
 ## C. 规模与浸泡（执行）
 
-- 规模：用户指定的 N；大 N 用 bulk；UI 探针；跑出指标。  
-- 浸泡：用户指定的时长 + 负载循环；采样内存/CPU/稳定性。  
-- 详见 [reference-stress.md](reference-stress.md) 与 suites 中规模/浸泡节。  
-- 禁止捏造任何固定默认绝对量级。
+用户指定 N/时长；大 N 用 bulk；见 [reference-stress.md](reference-stress.md)。黑盒无 bulk API 时高阶梯常为 Blocked 并写解除条件。
 
 ---
 
 ## 硬性约束
 
-- 无仓库不开始；不另起冲突框架；密钥不入库。  
-- **先跑起来**：本回合应以用例执行结果为主；文档服务于结果。  
-- **禁止对生产或未确认环境**做压测、浸泡、杀进程、故障注入、批量破坏性写。  
-- 禁止在用户未同意时主动执行破坏性/高负载套件。  
-- 禁止冒烟冒充全量；禁止漏列业务流/控件；禁止缺口只在聊天。  
-- 禁止用单页控件用例冒充业务流已覆盖；每个 `Automate-UI` 的 BF 必须有 E2E 执行结果。  
-- 禁止业务流只有 Interaction、没有可自动化 Verification Oracle；禁止断言点零取证。  
-- 禁止未经用户同意，把报告/清单默认提交进被测业务仓库。  
-- 禁止把某一垂直领域对象链（或示例叙事）当成所有仓库的默认模型。  
-- 禁止违反 Risk §0：存疑标低、擅自下调 P0、P0 门禁未完即宣称交付完成。  
-- 禁止用探索式记录、干系人一页纸、CI 政策说明书等**非执行产出**充当交付主体。  
-- 禁止用 skill 内置固定量级/时长顶替用户参数；UI 造数不可行则 bulk 或 UNTESTABLE。  
-- 禁止缺少中文 `目录说明.md`；禁止在用户未要求时把报告正文强制改成中文（目录说明除外）。
+- 无源码且无 URL 且无任何可启动产物 → 不开始。  
+- 黑盒必须有可验证的启动入口与确认的测试工程/报告目录。  
+- 禁止对生产做压测/浸泡/故障注入；破坏性动作须事先同意。  
+- 禁止冒烟冒充全量；禁止只点不验；禁止缺口只在聊天。  
+- 禁止黑盒模式下声称「已覆盖源码中全部控件」。  
+- 禁止违反 Risk §0；禁止缺中文 `目录说明.md`。  
+- 禁止用 skill 内置固定量级顶替用户参数。
 
 ## 完成定义
 
-- 业务流 / 功能点 / 控件三层清单完整；`Automate-UI` 已写入并**已运行**；Matrix 为执行结果。  
-- Risk 标注符合 §0；回复含 P0/P1/P2 分别通过率。  
-- **P0 门禁**：全部 P0 业务流 E2E + 全部 P0 功能/控件为 Pass/Fail/Blocked（Blocked 须在 UNTESTABLE）后，方可称本轮 P0 完成。  
-- 覆盖率 = 通过数/清单数（含 BF）；未跑批次保留在清单（Deferred），不得静默消失。  
-- 用户要求的规模/浸泡/附加套件已执行或进 UNTESTABLE。  
-- 报告根目录含最新中文 **`目录说明.md`**；正文语言符合约定（默认英文）。  
-- 回复给出：运行命令、结果摘要（突出业务流 E2E）、**报告根目录路径**、新增测试文件列表。
+- Mode 正确；入口可启动；Inventory + Matrix 为执行结果。  
+- 黑盒：`CoverageBasis: runtime-explored`；未探索项 Deferred/UNTESTABLE。  
+- P0 门禁完成方可称本轮 P0 完成。  
+- 报告含中文 `目录说明.md`；回复含报告路径与复跑命令。

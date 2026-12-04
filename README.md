@@ -4,7 +4,7 @@
   <b>English</b> | <a href="./README_zh.md">简体中文</a>
 </p>
 
-**Agent Skill** for executing GUI test automation against a provided system-under-test (SUT) repository — not a standalone test framework binary.
+**Agent Skill** for executing GUI test automation against a system under test — a **source repo**, or a **black-box** entry (website URL / compiled binary / installer). Not a standalone test framework binary.
 
 Skill instructions under `skills/gui-test-professional/` are primarily in Chinese. This README is the English summary.
 
@@ -33,8 +33,8 @@ Manual copy (examples):
 
 ## What it does
 
-- Detects GUI surface and existing test stack from the **SUT repo** (no hard-coded default platform).
-- Inventories **business flows**, features, and controls (strict P0/P1/P2 risk; optional L1–L3 difficulty), then **writes and runs** E2E + UI tests with **interaction / verification** split and typed oracles.
+- Detects GUI surface and test stack from a **SUT repo** or **runtime** (URL / desktop binary); no hard-coded default platform.
+- Inventories **business flows**, features, and controls (strict P0/P1/P2; optional L1–L3), from source and/or runtime exploration; **writes and runs** E2E + UI tests with **interaction / verification** split and typed oracles.
 - Optional: map natural-language scenarios into durable automated flows (not one-off click agents).
 - Optional suites: negative, roles, recovery, concurrency, compat reruns, user-specified **stress** and **soak**.
 - Records run results and gaps; report directory is **user-confirmed** (does not write into the SUT repo unless allowed).
@@ -68,6 +68,7 @@ skills/gui-test-professional/
 ├── reference-automation-suites.md
 ├── reference-stress.md
 ├── reference-verification.md
+├── reference-blackbox.md
 ├── reference-governance.md
 └── examples.md
 ```

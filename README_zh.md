@@ -4,7 +4,7 @@
   <a href="./README.md">English</a> | <b>简体中文</b>
 </p>
 
-面向**被测源码仓库**执行 GUI 自动化的 **Agent Skill**——不是独立的测试框架安装包。
+面向被测对象执行 GUI 自动化的 **Agent Skill**——支持**源码仓**，或**黑盒**（网站 URL / 编译二进制 / 安装包）。不是独立的测试框架安装包。
 
 `skills/gui-test-professional/` 下的技能正文以中文为主；本页为中文说明，英文版见 [README.md](./README.md)。
 
@@ -33,8 +33,8 @@ gh skill install StartePoint/GUITestProfessionalSKILL gui-test-professional --ag
 
 ## 能做什么
 
-- 从**被测仓库**探测 GUI 表面与既有测试栈（无硬编码默认平台）。
-- 盘点**业务流**、功能点与控件（严格 P0/P1/P2；可选 L1–L3 难度），并**编写、运行** E2E / UI 测试；业务流强制 **Interaction / Verification** 分离与类型化 Oracle。
+- 从**被测仓库**或**运行时入口**（URL/二进制）探测 GUI 表面与测试栈（无硬编码默认平台）。
+- 盘点**业务流**、功能点与控件（严格 P0/P1/P2；可选 L1–L3）；源码扫描或运行时探索；**编写、运行** E2E / UI 测试；业务流强制 **Interaction / Verification** 分离与类型化 Oracle。
 - 可选：把自然语言验收场景映射为可重复自动化（而非一次性点选）。
 - 可选套件：负向、角色、恢复、并发、兼容复跑、用户指定的**规模压测**与**浸泡**。
 - 记录执行结果与缺口；报告目录须**用户确认**（未经同意不写入被测业务仓）。
@@ -68,6 +68,7 @@ skills/gui-test-professional/
 ├── reference-automation-suites.md
 ├── reference-stress.md
 ├── reference-verification.md
+├── reference-blackbox.md
 ├── reference-governance.md
 └── examples.md
 ```

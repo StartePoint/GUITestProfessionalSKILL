@@ -2,11 +2,14 @@
 
 Agent 在写 Detection Report 时按本节扫描。只报告有证据的结论。
 
-## 1. 获取源码
+**无源码、仅有网站 URL 或二进制/安装包时：** 改走 [reference-blackbox.md](reference-blackbox.md)，本节源码信号不适用；Detection 仍须填写 `Mode` / `Entry` / `CoverageBasis`。
+
+## 1. 获取源码（仅 source 模式）
 
 - 本地路径：直接扫描。
 - Git URL：`git clone`（浅克隆可接受）到工作区临时或用户指定目录，再扫描。
 - 私有仓：确认凭据可用；失败则停止并说明。
+- 用户声明无源码 → 不要空跑本节；切换黑盒模式。
 
 ## 2. GUI Surface 信号
 

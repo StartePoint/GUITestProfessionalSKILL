@@ -183,11 +183,60 @@ D:\reports\my-app-gui\
 
 ---
 
-## 12. 缺仓库 / 越权环境
+## 12. 黑盒：只有网站 URL（无源码）
+
+**用户：**
+
+> 没有源码。网站是 `https://staging.example.com`，请按 gui-test-professional 做 GUI 自动化。
+
+**Agent：**
+
+1. `Mode=blackbox-web`；打开 URL 验证可达。  
+2. 确认测试工程目录与报告目录（scaffold Playwright 等须先征得同意）。  
+3. 运行时探索导航/表单 + 用户 NL → Inventory；`CoverageBasis: runtime-explored`。  
+4. BF 仍要 Interaction + Oracle；写跑 E2E；`目录说明.md` 标明黑盒。  
+5. **禁止**声称已覆盖「源码中全部控件」。  
+
+**话术：**
+
+```text
+请按 gui-test-professional 黑盒模式执行。
+被测入口（网站）：https://staging.example.com
+无源码。测试工程与报告目录先问我确认后再创建。
+先 Detection（Mode=blackbox-web）+ 运行时 Inventory；CoverageBasis=runtime-explored。
+每条 BF 要有 Interaction + Verification；先跑 P0；生成中文目录说明.md（正文默认英文）。
+```
+
+---
+
+## 12b. 黑盒：只有桌面二进制
+
+**用户：**
+
+> 只有安装包/exe：`D:\apps\MyApp\MyApp.exe`，没有源码。
+
+**Agent：**
+
+1. `Mode=blackbox-desktop`；启动并取窗口/UIA 树（或声明 Fragile/Blocked）。  
+2. 确认测试工程栈（FlaUI / WinAppDriver 等）后再 scaffold。  
+3. Inventory 来自运行时 + NL；其余同黑盒 Web。  
+
+**话术：**
+
+```text
+请按 gui-test-professional 黑盒模式执行。
+被测入口（桌面）：D:\apps\MyApp\MyApp.exe
+启动方式：直接运行该 exe。无源码。
+测试工程与报告目录先问我。Mode=blackbox-desktop；运行时探索控件树；P0 业务流 E2E 先跑通。
+```
+
+---
+
+## 12c. 缺入口 / 越权环境
 
 | 用户 | Agent |
 |------|--------|
-| 「帮我做个通用 Playwright 登录测试」 | 先要被测路径或 git URL；不造无关空壳仓 |
+| 「帮我做个通用 Playwright 登录测试」 | 要源码路径、**或** URL、**或** 二进制+启动方式；不造无关空壳 |
 | 「对生产压一下」 | **拒绝**；要求隔离环境 |
 | 未指定报告目录就开始往业务仓写 docs | 先问；默认写工作区 |
 
@@ -208,7 +257,7 @@ D:\reports\my-app-gui\
 
 ## 14. 推荐话术（复制即用）
 
-### 14.1 全量执行
+### 14.1 全量执行（有源码）
 
 ```text
 请按 gui-test-professional skill 执行 GUI 自动化（主业是写用例并跑通）。
@@ -263,14 +312,32 @@ D:\reports\my-app-gui\
 
 ## 15. Detection 口头样例（质量条）
 
+### 源码模式
+
 ```markdown
 ## Detection Report
-- Repo: D:\work\my-app
+- Mode: source
+- Entry: D:\work\my-app
 - GUI surface: Web
 - Evidence: package.json (react), playwright.config.ts
 - Existing test stack: Playwright + TypeScript + @playwright/test
 - How to run: npm run e2e
+- CoverageBasis: source
 - Gaps: no viewer-role test account (roles suite Blocked until provided)
 ```
 
-每条平台/栈结论至少一个证据文件；勿把纯 Jest 单元测误报为 GUI E2E。
+### 黑盒网站
+
+```markdown
+## Detection Report
+- Mode: blackbox-web
+- Entry: https://staging.example.com
+- GUI surface: Web
+- Evidence: runtime DOM after login wall
+- Existing test stack: none
+- Test project root: D:\tests\staging-e2e  (awaiting user confirm to scaffold Playwright)
+- CoverageBasis: runtime-explored
+- Gaps: areas behind unpaid paywall not explored
+```
+
+源码模式：每条栈结论至少一个文件证据。黑盒：写明 runtime 证据与探索边界。勿把纯 Jest 单元测误报为 GUI E2E。
