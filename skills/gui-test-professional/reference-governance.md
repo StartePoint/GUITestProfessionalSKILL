@@ -76,6 +76,7 @@ Likely product | Likely test | Likely env
 
 ## 与交付线的衔接
 
-- 价值体检 `Drop`/`Demote` 的场景：执行线不再扩 UI 用例。
-- Flaky 诊断为 `Likely test`：执行线先稳等待/locator/隔离，再加新场景。
+- 价值体检 `Drop`/`Demote` 的场景：执行线可不扩完整 UI 断言，但 **Coverage Inventory 仍保留该行**，并在 Untestable/Gap Report 记录替代手段（见 [reference-coverage.md](reference-coverage.md)）。
+- Flaky 诊断为 `Likely test`：执行线先稳等待/locator/隔离，再继续清单中的未覆盖项。
 - 自愈 `Reject`：恢复显式 locator，补回归断言，必要时提产品缺陷。
+- 全量交付默认优先于「少测」偏好：仅当用户明确要求 B1 或书面缩范围时，才把大量项标为 Deferred/Drop。

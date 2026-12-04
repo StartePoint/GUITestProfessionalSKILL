@@ -1,0 +1,27 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+*.code-workspace
+
+# Local / generated
+*.log
+.tmp/
+.temp/
+dist/
+build/
+node_modules/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+*.pem
+credentials.json
+
+# Agent / local skill install noise (if ever copied here)
+.cursor/
+.agents/
