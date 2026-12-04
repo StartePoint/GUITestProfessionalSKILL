@@ -34,7 +34,8 @@ Manual copy (examples):
 ## What it does
 
 - Detects GUI surface and existing test stack from the **SUT repo** (no hard-coded default platform).
-- Inventories **business flows**, features, and controls (strict P0/P1/P2 risk), then **writes and runs** E2E + UI tests.
+- Inventories **business flows**, features, and controls (strict P0/P1/P2 risk; optional L1–L3 difficulty), then **writes and runs** E2E + UI tests with **interaction / verification** split and typed oracles.
+- Optional: map natural-language scenarios into durable automated flows (not one-off click agents).
 - Optional suites: negative, roles, recovery, concurrency, compat reruns, user-specified **stress** and **soak**.
 - Records run results and gaps; report directory is **user-confirmed** (does not write into the SUT repo unless allowed).
 - Always emits Chinese `目录说明.md`; report bodies default to English unless requested otherwise.
@@ -66,6 +67,7 @@ skills/gui-test-professional/
 ├── reference-coverage.md
 ├── reference-automation-suites.md
 ├── reference-stress.md
+├── reference-verification.md
 ├── reference-governance.md
 └── examples.md
 ```

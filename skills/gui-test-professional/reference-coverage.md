@@ -141,27 +141,34 @@ Agent 将某条标为 P2 时，Inventory Notes 必须写：`P2 rationale: …` +
 2. 路由/窗口跳转图、状态机、关键用例文档
 3. 数据闭环：创建 → 编辑 → 保存/下发 → 查询/回显 → 删除或归档
 4. 角色差异导致的不同主路径（有则分行）
+5. 用户提供的**自然语言验收描述**（可选）：映射为 BF，Source=`user-NL`（见 [reference-verification.md](reference-verification.md)）
+
+每条 BF **必须拆开 Interaction（怎么点）与 Verification（怎么验）**，细节与 Oracle 类型见 [reference-verification.md](reference-verification.md)。
 
 ```markdown
 ## Business Flow Inventory
 - Repo: 
 - Generated: <date>
 
-| ID | Flow name | Steps (ordered) | Involved features/controls | Expected end state | Source evidence | Risk | Class | Case IDs |
-|----|-----------|-----------------|----------------------------|--------------------|-----------------|------|-------|----------|
-| BF001 | Create-and-persist primary entity | open app → create → edit → save → reopen → verify | F0xx, C0xx | Reopened state matches saved data | src/... or docs/... | P0 | Automate-UI | E2E-... |
+| ID | Flow name | Interaction steps (ordered) | Verification oracles (typed) | Involved F/C | Source evidence | Risk | Diff | Class | Case IDs |
+|----|-----------|----------------------------|------------------------------|--------------|-----------------|------|------|-------|----------|
+| BF001 | Create-and-persist primary entity | open → create → edit → save → reopen | O1 DataInconsistency: fields after reopen == saved input; O2 NoResponse: save shows success UI | F0xx, C0xx | src/... or user-NL | P0 | L2 | Automate-UI | E2E-... |
 ```
 
-示例仅说明表格用法；步骤与实体名**按被测产品**填写（Web / Desktop / 行业应用均可），勿把某一垂直领域链条当成全局默认。
+`Diff` = Difficulty `L1`/`L2`/`L3`（交互复杂度；与 Risk 独立，见 verification §6）。  
+`Verification oracles` 每条须带类型：`NoResponse` | `UnexpectedResult` | `DataInconsistency`。
+
+示例仅说明表格用法；步骤与实体名**按被测产品**填写，勿把某一垂直领域链条当成全局默认。
 
 硬规则：
 
 1. **每条业务流至少一条可运行的跨界面 E2E 用例**（Class=`Automate-UI` 时必须写跑）。禁止只用单页控件点击冒充该流已测。
-2. Steps 须写出有序步骤；`Involved` 可链到 Feature/Control ID。
-3. 分支流（成功/校验失败/取消/权限拒绝）源码能证明存在的，单独成行或子行 `BF001a`。
-4. 跑不了的业务流 → `UNTESTABLE`，Reason 写清；不得从清单删除。
-5. 执行顺序：先跑完所有 **P0 业务流 E2E** 与 P0 功能/控件，再铺 P1→P2（见 §0）。
-6. 业务流 Risk 按 §0.2–0.4 标注；命中 P0-R9 时整条不得低于 P0。
+2. Interaction 须有序；Verification **至少 1 条**可自动化 Oracle；禁止「只操作不断言」。
+3. 涉及多处展示同一数据时，至少 1 条 `DataInconsistency` Oracle。
+4. `Involved` 可链到 Feature/Control ID；分支流（成功/校验失败/取消/权限拒绝）单独成行或子行 `BF001a`。
+5. 跑不了的业务流 → `UNTESTABLE`，Reason 写清；不得从清单删除。
+6. 执行顺序：先跑完所有 **P0 业务流 E2E** 与 P0 功能/控件，再铺 P1→P2（见 §0）。同优先级时可先 L1 后 L3 以加快反馈。
+7. 业务流 Risk 按 §0.2–0.4 标注；命中 P0-R9 时整条不得低于 P0。
 
 ## 2. 功能点清单
 
@@ -212,7 +219,7 @@ Agent 将某条标为 P2 时，Inventory Notes 必须写：`P2 rationale: …` +
 ## Coverage Matrix
 | Inventory ID | Title | Class | Automation status | Test file / name | Last run | Evidence | Notes |
 |--------------|-------|-------|-------------------|------------------|----------|----------|-------|
-| BF001 | Create-and-persist primary entity | Automate-UI | Pass | e2e/flows/create_persist.spec.ts | ... | ... | E2E |
+| BF001 | Create-and-persist primary entity | Automate-UI | Pass | e2e/flows/create_persist.spec.ts | ... | ... | E2E; oracles O1,O2 |
 | F001 | Login | Automate-UI | Pass | e2e/login.spec.ts | ... | trace/... | |
 | C015 | Export CSV | Blocked | Skip | — | — | — | see U-003 |
 ```
@@ -279,7 +286,8 @@ Agent 将某条标为 P2 时，Inventory Notes 必须写：`P2 rationale: …` +
 
 - [ ] §0 Risk 自检全部通过  
 - [ ] 是否已有 **Business Flow Inventory**，且主数据闭环/向导链未漏？  
-- [ ] 每个 `Automate-UI` 的 BF 是否都有 **跨界面 E2E** 用例与运行结果？  
+- [ ] 每个 `Automate-UI` 的 BF 是否都有 **跨界面 E2E**、Interaction+Verification 拆分、Oracle 类型与运行结果？  
+- [ ] 是否完成 [reference-verification.md](reference-verification.md) 自检？  
 - [ ] 路由/菜单/窗体入口是否都进了 Feature 表？  
 - [ ] 源码中的 button/input/select/menu 等是否抽检后无系统性漏列？  
 - [ ] 每个 Automate-UI（BF/F/C）是否都有 Case ID 与运行结果？（本轮范围内）  

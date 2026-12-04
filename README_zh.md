@@ -34,7 +34,8 @@ gh skill install StartePoint/GUITestProfessionalSKILL gui-test-professional --ag
 ## 能做什么
 
 - 从**被测仓库**探测 GUI 表面与既有测试栈（无硬编码默认平台）。
-- 盘点**业务流**、功能点与控件（严格 P0/P1/P2），并**编写、运行** E2E / UI 测试。
+- 盘点**业务流**、功能点与控件（严格 P0/P1/P2；可选 L1–L3 难度），并**编写、运行** E2E / UI 测试；业务流强制 **Interaction / Verification** 分离与类型化 Oracle。
+- 可选：把自然语言验收场景映射为可重复自动化（而非一次性点选）。
 - 可选套件：负向、角色、恢复、并发、兼容复跑、用户指定的**规模压测**与**浸泡**。
 - 记录执行结果与缺口；报告目录须**用户确认**（未经同意不写入被测业务仓）。
 - 始终产出中文 `目录说明.md`；报告正文默认英文（用户要求才用中文）。
@@ -66,6 +67,7 @@ skills/gui-test-professional/
 ├── reference-coverage.md
 ├── reference-automation-suites.md
 ├── reference-stress.md
+├── reference-verification.md
 ├── reference-governance.md
 └── examples.md
 ```

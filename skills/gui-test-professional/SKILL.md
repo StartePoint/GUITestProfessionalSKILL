@@ -3,14 +3,16 @@ name: gui-test-professional
 description: >-
   Executes GUI test automation against a provided source repository. Detects
   Web/Desktop/Hybrid surfaces and the existing test stack; inventories business
-  flows, features, and controls using the SUT domain model; writes and runs E2E
-  and UI suites (functional, negative, roles, recovery, concurrency, compat,
-  user-specified stress/soak); records results and gaps; writes reports to a
-  user-confirmed directory (not into the SUT repo unless allowed) with a Chinese
-  directory index while report bodies default to English unless the user asks
-  for Chinese. Also supports value triage, flaky diagnosis, and self-healing
-  review. Use for GUI/UI/E2E work with Playwright, Cypress, Selenium, Squish,
-  WinAppDriver, or Qt Test when a repo path or git URL is the system under test.
+  flows, features, and controls using the SUT domain model;   writes and runs E2E and UI suites with interaction/verification split and typed
+  oracles (NoResponse, UnexpectedResult, DataInconsistency); supports optional
+  natural-language scenarios mapped to durable automated tests; functional,
+  negative, roles, recovery, concurrency, compat, user-specified stress/soak;
+  records results and gaps; writes reports to a user-confirmed directory (not
+  into the SUT repo unless allowed) with a Chinese directory index while report
+  bodies default to English unless the user asks for Chinese. Also supports
+  value triage, flaky diagnosis, and self-healing review. Use for GUI/UI/E2E
+  work with Playwright, Cypress, Selenium, Squish, WinAppDriver, or Qt Test when
+  a repo path or git URL is the system under test.
 license: Apache-2.0
 ---
 
@@ -58,9 +60,11 @@ license: Apache-2.0
 | 规模/浸泡 | **用户给的** N、时长、负载；未给先问 |
 | 兼容/角色 | 目标环境、测试账号 |
 | 报告语言 | 未指定时：正文默认英文；**目录说明固定中文** |
+| 自然语言场景 | 可选；拆成 BF 的 Interaction + Verification 后落成可重复 E2E |
 
 未限范围时：全量清单（含**全部业务流**）+ 自动化执行，禁止只交冒烟或只测散点控件。  
-禁止用 skill 内置固定量级/时长替换用户未给出的参数。
+禁止用 skill 内置固定量级/时长替换用户未给出的参数。  
+业务流必须 **Interaction / Verification 分离**，Oracle 类型见 [reference-verification.md](reference-verification.md)。
 
 ## 仓库探测
 
@@ -80,11 +84,11 @@ license: Apache-2.0
 
 模板：[reference-coverage.md](reference-coverage.md)。
 
-1. **Business Flow Inventory**：每条端到端业务流一行；`Automate-UI` 必须有跨界面 E2E 并跑通。  
+1. **Business Flow Inventory**：每条端到端业务流一行；含 Interaction 步骤 + 带类型的 Verification Oracle；`Automate-UI` 必须有跨界面 E2E 并跑通。  
 2. **Feature / Control Inventory**：功能点与控件；防漏测与深度覆盖。  
-3. 执行顺序与门禁：**P0 业务流 E2E → 全部其余 P0 → P1 → P2**（分级标准见 coverage §0，超级严格）。  
+3. 执行顺序与门禁：**P0 业务流 E2E → 全部其余 P0 → P1 → P2**（Risk 见 coverage §0）；同档可按 Difficulty L1→L3 安排。  
 
-大仓：清单一次列全；执行分批。禁止「控件都点了、业务流没串」。禁止 P0 未完成即宣称交付完成。
+大仓：清单一次列全；执行分批。禁止「控件都点了、业务流没串」或「只点不验」。禁止 P0 未完成即宣称交付完成。
 
 ## 任务分流
 
@@ -102,11 +106,12 @@ license: Apache-2.0
 ## A. 写用例并执行
 
 1. 分类：`Automate-UI` 必须写跑；`Blocked`/`Manual-only` 进 UNTESTABLE。  
-2. **业务流**：每条 BF 用 E2E 贯穿步骤并断言终态；单页用例不能替代该 BF。  
+2. **业务流**：每条 BF 用 E2E 贯穿 **Interaction**；**Verification** 用类型化 Oracle 断言（含跨页 `DataInconsistency` 若适用）；单页用例不能替代该 BF。详见 [reference-verification.md](reference-verification.md)。  
 3. 跟栈：目录、fixture、断言、报告命令一致。  
-4. 原则：稳定 locator；条件等待；隔离数据；可观察断言；截图/trace。  
-5. 环：`写 → 按仓库命令跑 → 失败取证 → 判产品/测试/环境 → 修 → 再跑`。  
-6. 附加套件（负向、角色、恢复…）能自动化就写进同一测试工程并执行。
+4. 原则：稳定 locator；条件等待；隔离数据；可观察断言；关键步骤前后取证（截图/trace）。  
+5. 环：`写 → 按仓库命令跑 → 失败取证 → 归类 Oracle 类型与产品/测试/环境 → 修 → 再跑`。  
+6. 附加套件（负向、角色、恢复…）能自动化就写进同一测试工程并执行。  
+7. 用户若给自然语言场景：映射为 BF + Oracle 后落成可重复自动化，而非一次性点选。
 
 ### 强制落盘（精简）
 
@@ -161,6 +166,7 @@ B1 价值、B2 Flaky、B3 自愈——见 [reference-governance.md](reference-go
 - 禁止在用户未同意时主动执行破坏性/高负载套件。  
 - 禁止冒烟冒充全量；禁止漏列业务流/控件；禁止缺口只在聊天。  
 - 禁止用单页控件用例冒充业务流已覆盖；每个 `Automate-UI` 的 BF 必须有 E2E 执行结果。  
+- 禁止业务流只有 Interaction、没有可自动化 Verification Oracle；禁止断言点零取证。  
 - 禁止未经用户同意，把报告/清单默认提交进被测业务仓库。  
 - 禁止把某一垂直领域对象链（或示例叙事）当成所有仓库的默认模型。  
 - 禁止违反 Risk §0：存疑标低、擅自下调 P0、P0 门禁未完即宣称交付完成。  

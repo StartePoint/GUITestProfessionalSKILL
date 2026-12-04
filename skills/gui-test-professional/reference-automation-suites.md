@@ -5,11 +5,13 @@
 
 ## 1. 业务流 E2E 套件（强制，优先跑）
 
-- Business Flow Inventory 中每条 `Automate-UI` 流 → **一条跨界面 E2E**（有序步骤 + 终态断言）
-- 先跑全部 P0 业务流，再跑功能/控件深度用例
+- Business Flow Inventory 中每条 `Automate-UI` 流 → **一条跨界面 E2E**
+- 必须拆分 **Interaction（步骤）** 与 **Verification（Oracle）**；Oracle 类型：`NoResponse` / `UnexpectedResult` / `DataInconsistency`
+- 跨页/前后同一数据 → 至少一条 `DataInconsistency` 断言；关键步骤前后取证
+- 先跑全部 P0 业务流，再跑功能/控件深度用例；同档可按 Diff L1→L3
 - 单页/单控件用例不得计入该 BF 已覆盖
-- Risk 分级见 [reference-coverage.md](reference-coverage.md) §0（从严；就高不就低）
-- 细节与表头见 [reference-coverage.md](reference-coverage.md) §1
+- Risk 见 [reference-coverage.md](reference-coverage.md) §0；Verification 见 [reference-verification.md](reference-verification.md)
+- 表头见 [reference-coverage.md](reference-coverage.md) §1
 
 ## 2. 功能 / 控件套件（默认）
 

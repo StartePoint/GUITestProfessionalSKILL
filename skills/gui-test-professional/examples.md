@@ -4,7 +4,7 @@
 
 **用户：** 仓库在 `D:\work\my-app`，按 gui-test-professional 做 GUI 自动化。
 
-**Agent：** Detection → Inventory（**业务流 + 功能点 + 控件**，含 Risk）→ 先写跑 P0 业务流 E2E → 再补功能/控件 → **跑仓库命令** → 更新 Matrix；跑不了的写 UNTESTABLE；生成中文 `目录说明.md`。报告正文默认英文。不以冒烟或散点点击作为充分交付。
+**Agent：** Detection → Inventory（**业务流 + 功能点 + 控件**，含 Risk / Diff）→ 每条 BF 拆 Interaction + 类型化 Oracle → 先写跑 P0 业务流 E2E → 再补功能/控件 → **跑仓库命令** → 更新 Matrix；跑不了的写 UNTESTABLE；生成中文 `目录说明.md`。报告正文默认英文。不以冒烟、散点点击或「只点不验」作为充分交付。
 
 ## 2. 无测试栈
 
@@ -38,8 +38,8 @@ Scale Inventory → 按用户 N bulk 造数 → UI 探针 **跑出指标** → S
 
 被测仓库：<本地路径或 git URL>
 1. Detection + 全量 Inventory：业务流（BF）+ 功能点 + 控件；Risk 按 skill §0 从严标注（就高不就低）。
-2. 先完成全部 P0（业务流 E2E + P0 功能/控件）门禁，再 P1→P2；跟随仓库测试栈与命令。
-3. 能自动化的负向/角色/恢复等一并写跑（有条件才做）。
+2. 先完成全部 P0（业务流 E2E + P0 功能/控件）门禁，再 P1→P2；每条 BF 含 Interaction + Verification（NoResponse / UnexpectedResult / DataInconsistency）。
+3. 能自动化的负向/角色/恢复等一并写跑（有条件才做）。自然语言场景先映射为 BF 再落成可重复用例。
 4. 跑不了的（含业务流）写入 UNTESTABLE.md。
 5. 落盘 DETECTION / INVENTORY / MATRIX（必须是执行结果；Matrix 含 BF*）。
 6. 报告目录先问我：默认放工作区，未经同意不要写入被测业务仓。
